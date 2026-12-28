@@ -1,0 +1,62 @@
+export interface Place {
+  name: string;
+  country?: string;
+  admin1?: string; // state or region
+  latitude: number;
+  longitude: number;
+}
+
+export interface Day {
+  date: string;
+  high: number;
+  low: number;
+}
+
+interface ForecastResponse {
+  daily: {
+    time: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+  };
+}
+
+async function getJson<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Request failed (${response.status})`);
+  }
+  return (await response.json()) as T;
+}
+
+export async function findPlace(query: string): Promise<Place> {
+  const params = new URLSearchParams({ name: query, count: "1" });
+  const data = await getJson<{ results?: Place[] }>(
+    `https://geocoding-api.open-meteo.com/v1/search?${params}`
+  );
+
+  const place = data.results?.[0];
+  if (!place) {
+    throw new Error(`No location found for "${query}"`);
+  }
+  return place;
+}
+
+export async function getForecast(place: Place): Promise<Day[]> {
+  const params = new URLSearchParams({
+    latitude: String(place.latitude),
+    longitude: String(place.longitude),
+    daily: "temperature_2m_max,temperature_2m_min",
+    temperature_unit: "fahrenheit",
+    timezone: "auto",
+    forecast_days: "5",
+  });
+  const { daily } = await getJson<ForecastResponse>(
+    `https://api.open-meteo.com/v1/forecast?${params}`
+  );
+
+  return daily.time.map((date, i) => ({
+    date,
+    high: daily.temperature_2m_max[i],
+    low: daily.temperature_2m_min[i],
+  }));
+}
