@@ -1,5 +1,5 @@
+import "./style.css";
 import { findPlace, getForecast } from "./weather";
-
 const form = document.querySelector<HTMLFormElement>("#search-form")!;
 const input = document.querySelector<HTMLInputElement>("#location")!;
 const button = form.querySelector("button")!;
