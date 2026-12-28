@@ -10,14 +10,19 @@
   <body>
     <h1>5-Day Forecast</h1>
 
-    <form id="search-form">
-      <input id="location" type="text" placeholder="City name" required />
-      <button type="submit">Search</button>
-    </form>
+<form id="search-form">
+  <input id="location" type="text" placeholder="City name" required />
+  <button type="submit">Search</button>
+</form>
 
-    <p id="status"></p>
-    <ul id="forecast"></ul>
+<div id="location-row">
+  <p id="status"></p>
+  <div id="home-indicator" title="Your hometown" hidden></div>
+</div>
+<button id="set-home" type="button" hidden>Set as hometown</button>
 
-    <script type="module" src="/src/main.ts"></script>
+<ul id="forecast"></ul>
+
+<script type="module" src="/src/main.ts"></script>
   </body>
 </html>
