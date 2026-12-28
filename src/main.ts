@@ -32,7 +32,7 @@ form.addEventListener("submit", async (event) => {
         month: "short",
         day: "numeric",
       });
-      item.textContent = `${label}: high ${day.high}°F, low ${day.low}°F`;
+      item.textContent = `${label}\nHigh ${day.high}°F\nLow ${day.low}°F`;
       list.append(item);
     }
   } catch (error) {

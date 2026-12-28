@@ -1,5 +1,5 @@
 body {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: 'Monda', sans-serif;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -11,6 +11,24 @@ body {
   list-style: none; /* bullets look off when centered */
   padding-left: 1rem;
   padding-right: 1rem;
+  display: flex;
+  flex-wrap: wrap; /* boxes drop to a new row on narrow screens */
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0;
+  background: transparent; /* removes the single panel behind the list */
+}
+
+#forecast li {
+  width: 8rem;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.85);
+  color: black;
+  white-space: pre-line; /* lets line breaks in the text show */
+  line-height: 1.6;
 }
 
 input, button {
