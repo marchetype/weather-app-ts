@@ -175,3 +175,79 @@ body {
     width: auto;
   }
 }
+
+#favorites {
+  z-index: 10; /* keeps cards from covering the menu */
+}
+
+#carousel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 55rem; /* about the width of the old row */
+  padding: 1rem 0 4rem; /* room for the fan */
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#forecast {
+  display: grid;
+  grid-template-columns: 100%;
+  width: 13rem;
+  height: 17rem;
+  margin: 0 auto;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+#forecast li {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: white;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
+  transform-origin: 50% 140%; /* pivot below the cards */
+  transform: translateX(var(--drag, 0px))
+    rotate(calc(var(--offset, 0) * 12deg));
+  transition: transform 0.35s ease;
+}
+
+#forecast.swiping li {
+  transition: none;
+}
+
+#prev-day, #next-day {
+  position: relative;
+  z-index: 10;
+  font-size: 1.5rem;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+/* wider 4:3 cards */
+#forecast {
+  width: min(20rem, 100%);
+  height: auto;
+}
+
+#forecast li {
+  aspect-ratio: 4 / 3;
+  transform: translateX(var(--drag, 0px))
+    rotate(calc(var(--offset, 0) * 9deg)); /* tighter fan */
+  transition: transform 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+}
+
+/* blur the text on the cards behind */
+#forecast li[aria-hidden="true"] {
+  color: transparent;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.8);
+}
+
+#forecast li[aria-hidden="false"] {
+  text-shadow: 0 0 0 transparent;
+}

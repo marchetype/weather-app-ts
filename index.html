@@ -8,38 +8,42 @@
     <title>Weather App</title>
   </head>
   <body>
-    <nav id="favorites">
-        <h2>Favorites</h2>
-        <div class="bubble">
-            <div id="hometown-slot"></div>
-            <ul id="favorites-list"></ul>
-        </div>
-    </nav>
+  <nav id="favorites">
+    <h2>Favorites</h2>
+    <div class="bubble">
+      <div id="hometown-slot"></div>
+      <ul id="favorites-list"></ul>
+    </div>
+  </nav>
 
-    <h1>5-Day Forecast</h1>
+  <h1>5-Day Forecast</h1>
 
-    <form id="search-form">
+  <form id="search-form">
     <input id="location" type="text" placeholder="City name" required />
     <button type="submit">Search</button>
-    </form>
+  </form>
 
-    <div id="location-row">
+  <div id="location-row">
     <p id="status"></p>
     <div id="home-indicator" title="Your hometown" hidden>
-        <svg viewBox="0 0 24 24" role="img" aria-label="Your hometown">
+      <svg viewBox="0 0 24 24" role="img" aria-label="Your hometown">
         <path fill="currentColor" d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7L2 9.300l7-.8z" />
-        </svg>
+      </svg>
     </div>
-    </div>
+  </div>
 
-    <div>
+  <div>
     <button id="set-home" type="button" hidden>Set as hometown</button>
     <button id="toggle-favorite" type="button" hidden></button>
-    </div>
-    <p id="message"></p>
+  </div>
+  <p id="message"></p>
 
+  <div id="carousel">
+    <button id="prev-day" type="button" aria-label="Previous day" hidden>‹</button>
     <ul id="forecast"></ul>
+    <button id="next-day" type="button" aria-label="Next day" hidden>›</button>
+  </div>
 
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+  <script type="module" src="/src/main.ts"></script>
+</body>
 </html>

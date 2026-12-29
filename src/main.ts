@@ -1,5 +1,6 @@
 import "./style.css";
 import { findPlace, getForecast, type Place } from "./weather";
+import { setupDeck } from "./carousel";
 
 const HOME_KEY = "hometown";
 const FAVORITES_KEY = "favorites";
@@ -17,6 +18,11 @@ const homeIndicator = get<HTMLDivElement>("#home-indicator");
 const statusText = get<HTMLParagraphElement>("#status");
 const message = get<HTMLParagraphElement>("#message");
 const list = get<HTMLUListElement>("#forecast");
+const resetDeck = setupDeck(
+  list,
+  get<HTMLButtonElement>("#prev-day"),
+  get<HTMLButtonElement>("#next-day")
+);
 const favoritesList = get<HTMLUListElement>("#favorites-list");
 const hometownSlot = get<HTMLDivElement>("#hometown-slot");
 
