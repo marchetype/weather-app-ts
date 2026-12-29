@@ -139,13 +139,22 @@ form.addEventListener("submit", (event) => {
 
 homeButton.addEventListener("click", () => {
   if (!currentPlace) return;
-  if (menuPlaces(currentPlace).length > MAX_FAVORITES) {
+  const place = currentPlace;
+
+  // Everything in the menu now, including the old hometown
+  const menu = menuPlaces();
+  const updated = menu.some((p) => samePlace(p, place))
+    ? menu
+    : [...menu, place];
+
+  if (updated.length > MAX_FAVORITES) {
     showTemporaryMessage("Favorites are full. Remove one first.");
     return;
   }
-  if (save(HOME_KEY, currentPlace)) {
+
+  if (save(FAVORITES_KEY, updated) && save(HOME_KEY, place)) {
     message.textContent = "";
-    updateControls(currentPlace);
+    updateControls(place);
     renderFavorites();
   }
 });
