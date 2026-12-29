@@ -2,46 +2,106 @@ import "./style.css";
 import { findPlace, getForecast, type Place } from "./weather";
 
 const HOME_KEY = "hometown";
+const FAVORITES_KEY = "favorites";
+const MAX_FAVORITES = 5;
 
-const form = document.querySelector<HTMLFormElement>("#search-form")!;
-const input = document.querySelector<HTMLInputElement>("#location")!;
-const button = form.querySelector("button")!;
-const homeButton = document.querySelector<HTMLButtonElement>("#set-home")!;
-const statusText = document.querySelector<HTMLParagraphElement>("#status")!;
-const list = document.querySelector<HTMLUListElement>("#forecast")!;
+const get = <T extends Element>(selector: string) =>
+  document.querySelector<T>(selector)!;
+
+const form = get<HTMLFormElement>("#search-form");
+const input = get<HTMLInputElement>("#location");
+const searchButton = get<HTMLButtonElement>("#search-form button");
+const homeButton = get<HTMLButtonElement>("#set-home");
+const favoriteButton = get<HTMLButtonElement>("#toggle-favorite");
+const homeIndicator = get<HTMLDivElement>("#home-indicator");
+const statusText = get<HTMLParagraphElement>("#status");
+const message = get<HTMLParagraphElement>("#message");
+const list = get<HTMLUListElement>("#forecast");
+const favoritesList = get<HTMLUListElement>("#favorites-list");
 
 let currentPlace: Place | undefined;
 
-const homeIndicator = document.querySelector<HTMLDivElement>("#home-indicator")!;
+let messageTimer: number | undefined;
 
-function getHometown(): Place | undefined {
+function showTemporaryMessage(text: string) {
+  window.clearTimeout(messageTimer); // restart the countdown
+  message.textContent = text;
+  messageTimer = window.setTimeout(() => {
+    message.textContent = "";
+  }, 10_000); // 10 seconds, in milliseconds
+}
+
+function load<T>(key: string, fallback: T): T {
   try {
-    const saved = localStorage.getItem(HOME_KEY);
-    return saved ? (JSON.parse(saved) as Place) : undefined;
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
   } catch {
-    return undefined;
+    return fallback;
   }
 }
 
-function updateHomeDisplay(place: Place) {
-  const home = getHometown();
-  const isHome =
-    home?.latitude === place.latitude && home?.longitude === place.longitude;
+function save(key: string, value: unknown): boolean {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    message.textContent = "Couldn't save in this browser.";
+    return false;
+  }
+}
+
+const getHometown = () => load<Place | undefined>(HOME_KEY, undefined);
+const getFavorites = () => load<Place[]>(FAVORITES_KEY, []);
+
+const samePlace = (a?: Place, b?: Place) =>
+  !!a && !!b && a.latitude === b.latitude && a.longitude === b.longitude;
+
+// Hometown first, then the other favorites, with no duplicates
+function menuPlaces(home = getHometown()): Place[] {
+  const others = getFavorites().filter((p) => !samePlace(p, home));
+  return home ? [home, ...others] : others;
+}
+
+function renderFavorites() {
+  favoritesList.replaceChildren();
+
+  for (const place of menuPlaces()) {
+    const item = document.createElement("li");
+    const link = document.createElement("button");
+    link.type = "button";
+    link.textContent = place.name;
+    // Hover text tells apart cities with the same name
+    link.title = [place.admin1, place.country].filter(Boolean).join(", ");
+    link.addEventListener("click", () => showForecast(() => place));
+    item.append(link);
+    favoritesList.append(item);
+  }
+}
+
+function updateControls(place: Place) {
+  const isHome = samePlace(place, getHometown());
+  const isFavorite = getFavorites().some((p) => samePlace(p, place));
 
   homeIndicator.hidden = !isHome;
   homeButton.hidden = isHome;
-  homeButton.textContent = "Set as hometown";
+  favoriteButton.hidden = isHome; // hometown is already in the menu
+  favoriteButton.textContent = isFavorite
+    ? "Remove favorite"
+    : "Add to favorites";
 }
 
 async function showForecast(getPlace: () => Place | Promise<Place>) {
-  button.disabled = true;
+  if (searchButton.disabled) return; // a forecast is already loading
+  searchButton.disabled = true;
 
   try {
-  homeButton.hidden = true;
-  homeIndicator.hidden = true;
-  statusText.textContent = "Loading...";
-  list.replaceChildren();
-
+    currentPlace = undefined;
+    homeButton.hidden = true;
+    favoriteButton.hidden = true;
+    homeIndicator.hidden = true;
+    message.textContent = "";
+    statusText.textContent = "Loading...";
+    list.replaceChildren();
 
     const place = await getPlace();
     const days = await getForecast(place);
@@ -62,12 +122,12 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
       list.append(item);
     }
 
-    updateHomeDisplay(place);
+    updateControls(place);
   } catch (error) {
     statusText.textContent =
       error instanceof Error ? error.message : "Something went wrong";
   } finally {
-    button.disabled = false;
+    searchButton.disabled = false;
   }
 }
 
@@ -79,13 +139,36 @@ form.addEventListener("submit", (event) => {
 
 homeButton.addEventListener("click", () => {
   if (!currentPlace) return;
-  try {
-    localStorage.setItem(HOME_KEY, JSON.stringify(currentPlace));
-    updateHomeDisplay(currentPlace);
-  } catch {
-    homeButton.textContent = "Couldn't save";
+  if (menuPlaces(currentPlace).length > MAX_FAVORITES) {
+    showTemporaryMessage("Favorites are full. Remove one first.");
+    return;
+  }
+  if (save(HOME_KEY, currentPlace)) {
+    message.textContent = "";
+    updateControls(currentPlace);
+    renderFavorites();
   }
 });
 
+favoriteButton.addEventListener("click", () => {
+  const place = currentPlace;
+  if (!place) return;
+
+  const favorites = getFavorites();
+  const others = favorites.filter((p) => !samePlace(p, place));
+  const adding = others.length === favorites.length;
+
+  if (adding && menuPlaces().length >= MAX_FAVORITES) {
+    showTemporaryMessage("Favorites are full. Remove one first.");
+    return;
+  }
+  if (save(FAVORITES_KEY, adding ? [...favorites, place] : others)) {
+    message.textContent = "";
+    updateControls(place);
+    renderFavorites();
+  }
+});
+
+renderFavorites();
 const hometown = getHometown();
 if (hometown) showForecast(() => hometown);

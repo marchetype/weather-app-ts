@@ -50,3 +50,46 @@ input, button {
 #home-indicator[hidden] {
   display: none;
 }
+body {
+  padding-left: 14rem; /* room for the menu */
+}
+
+#favorites {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12rem;
+  box-sizing: border-box;
+  padding: 1rem;
+  background: rgb(255 255 255 / 0.9);
+  color: black;
+}
+
+#favorites ul {
+  list-style: none;
+  padding: 0;
+}
+
+#favorites button {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+#message:empty {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding-left: 1rem;
+  }
+
+  #favorites {
+    position: static;
+    align-self: stretch;
+    width: auto;
+  }
+}
