@@ -18,17 +18,17 @@ const statusText = get<HTMLParagraphElement>("#status");
 const message = get<HTMLParagraphElement>("#message");
 const list = get<HTMLUListElement>("#forecast");
 const favoritesList = get<HTMLUListElement>("#favorites-list");
+const hometownSlot = get<HTMLDivElement>("#hometown-slot");
 
 let currentPlace: Place | undefined;
-
 let messageTimer: number | undefined;
 
 function showTemporaryMessage(text: string) {
-  window.clearTimeout(messageTimer); // restart the countdown
+  window.clearTimeout(messageTimer);
   message.textContent = text;
   messageTimer = window.setTimeout(() => {
     message.textContent = "";
-  }, 10_000); // 10 seconds, in milliseconds
+  }, 10_000);
 }
 
 function load<T>(key: string, fallback: T): T {
@@ -62,19 +62,78 @@ function menuPlaces(home = getHometown()): Place[] {
   return home ? [home, ...others] : others;
 }
 
+function createCityButton(place: Place) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "city";
+  button.textContent = place.name;
+  button.title = [place.admin1, place.country].filter(Boolean).join(", ");
+  button.addEventListener("click", () => showForecast(() => place));
+  return button;
+}
+
+function createFavoriteRow(place: Place, rowPlaces: WeakMap<Element, Place>) {
+  const item = document.createElement("li");
+  const handle = document.createElement("span");
+  handle.className = "handle";
+  handle.title = "Drag to reorder";
+
+  handle.addEventListener("pointerdown", (start) => {
+    if (start.button !== 0) return;
+    start.preventDefault();
+    item.classList.add("dragging");
+
+    const move = (event: PointerEvent) => {
+      if (event.pointerId !== start.pointerId) return;
+      const next = Array.from(favoritesList.children).find((row) => {
+        const box = row.getBoundingClientRect();
+        return row !== item && event.clientY < box.top + box.height / 2;
+      });
+      favoritesList.insertBefore(item, next ?? null);
+    };
+
+    const stop = (event: PointerEvent) => {
+      if (event.pointerId !== start.pointerId) return;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      item.classList.remove("dragging");
+
+      const ordered = Array.from(
+        favoritesList.children,
+        (row) => rowPlaces.get(row)!
+      );
+      const home = getHometown();
+      save(FAVORITES_KEY, home ? [home, ...ordered] : ordered);
+      renderFavorites();
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+  });
+
+  item.append(createCityButton(place), handle);
+  rowPlaces.set(item, place);
+  return item;
+}
+
 function renderFavorites() {
+  hometownSlot.replaceChildren();
   favoritesList.replaceChildren();
 
-  for (const place of menuPlaces()) {
-    const item = document.createElement("li");
-    const link = document.createElement("button");
-    link.type = "button";
-    link.textContent = place.name;
-    // Hover text tells apart cities with the same name
-    link.title = [place.admin1, place.country].filter(Boolean).join(", ");
-    link.addEventListener("click", () => showForecast(() => place));
-    item.append(link);
-    favoritesList.append(item);
+  const home = getHometown();
+  const rowPlaces = new WeakMap<Element, Place>();
+
+  for (const place of menuPlaces(home)) {
+    if (samePlace(place, home)) {
+      const button = createCityButton(place);
+      const star = homeIndicator.querySelector("svg")!.cloneNode(true);
+      button.prepend(star);
+      hometownSlot.append(button);
+    } else {
+      favoritesList.append(createFavoriteRow(place, rowPlaces));
+    }
   }
 }
 
@@ -84,14 +143,14 @@ function updateControls(place: Place) {
 
   homeIndicator.hidden = !isHome;
   homeButton.hidden = isHome;
-  favoriteButton.hidden = isHome; // hometown is already in the menu
+  favoriteButton.hidden = isHome;
   favoriteButton.textContent = isFavorite
     ? "Remove favorite"
     : "Add to favorites";
 }
 
 async function showForecast(getPlace: () => Place | Promise<Place>) {
-  if (searchButton.disabled) return; // a forecast is already loading
+  if (searchButton.disabled) return;
   searchButton.disabled = true;
 
   try {
@@ -141,7 +200,6 @@ homeButton.addEventListener("click", () => {
   if (!currentPlace) return;
   const place = currentPlace;
 
-  // Everything in the menu now, including the old hometown
   const menu = menuPlaces();
   const updated = menu.some((p) => samePlace(p, place))
     ? menu
