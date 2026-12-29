@@ -1,40 +1,22 @@
+/* ---------- Page ---------- */
 body {
-  font-family: 'Monda', sans-serif;
+  font-family: "Monda", sans-serif;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   text-align: center;
-}
-
-#forecast {
-  list-style: none; /* bullets look off when centered */
-  padding-left: 1rem;
-  padding-right: 1rem;
-  display: flex;
-  flex-wrap: wrap; /* boxes drop to a new row on narrow screens */
-  justify-content: center;
-  gap: 1rem;
-  width: 100%;
-  padding: 0;
-  background: transparent; /* removes the single panel behind the list */
-}
-
-#forecast li {
-  width: 8rem;
-  padding: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.85);
-  color: black;
-  white-space: pre-line; /* lets line breaks in the text show */
-  line-height: 1.6;
+  padding-left: 14rem; /* room for the menu */
 }
 
 input, button {
-    font: inherit;
+  font: inherit;
 }
 
+#message:empty {
+  display: none;
+}
+
+/* ---------- Location name and star ---------- */
 #location-row {
   display: flex;
   align-items: center;
@@ -44,39 +26,21 @@ input, button {
 #home-indicator {
   width: 1.25rem;
   height: 1.25rem;
-  border-radius: 4px;
 }
 
-#home-indicator[hidden] {
-  display: none;
-}
-body {
-  padding-left: 14rem; /* room for the menu */
-}
-
+/* ---------- Favorites menu ---------- */
 #favorites {
   position: fixed;
   top: 0;
   bottom: 0;
   left: 0;
+  z-index: 10;
   width: 12rem;
   box-sizing: border-box;
   padding: 1rem;
   background: rgb(255 255 255 / 0.9);
   color: black;
 }
-
-/* #favorites ul {
-  list-style: none;
-  padding: 0;
-}
-
-#favorites button {
-  width: 100%;
-  margin-bottom: 0.5rem;
-  padding: 0.5rem;
-  cursor: pointer;
-} */
 
 .bubble {
   border: 1px solid #ccc;
@@ -87,7 +51,15 @@ body {
 
 #hometown-slot:not(:empty) {
   padding-bottom: 0.5rem;
-  border-bottom: 2px solid #ddd; /* separates the hometown */
+  border-bottom: 2px solid #ddd;
+}
+
+#hometown-slot svg {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.4rem;
+  vertical-align: text-bottom;
+  color: #f5b301;
 }
 
 #favorites-list {
@@ -104,6 +76,11 @@ body {
   background: #f2f2f2;
 }
 
+#favorites-list li.dragging {
+  opacity: 0.6;
+  outline: 2px dashed #888;
+}
+
 #favorites .city {
   flex: 1;
   width: 100%;
@@ -113,17 +90,19 @@ body {
   cursor: pointer;
 }
 
-#hometown-slot svg {
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.4rem;
-  vertical-align: text-bottom;
-  color: #f5b301;
+#favorites-list .city {
+  min-width: 0;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+/* ---------- Drag handle ---------- */
 .handle {
   flex-shrink: 0;
-  align-self: stretch; /* full row height, so it's easy to grab */
+  align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -132,7 +111,6 @@ body {
   touch-action: none;
 }
 
-/* the visible indent */
 .handle::before {
   content: "";
   width: 5px;
@@ -146,79 +124,16 @@ body {
   cursor: grabbing;
 }
 
-#favorites-list .city {
-  min-width: 0;
-  padding: 0.5rem 0.25rem;
-  font-size: 0.9rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis; /* very long names end in … */
-}
-
-#favorites-list li.dragging {
-  opacity: 0.6;
-  outline: 2px dashed #888;
-}
-
-#message:empty {
-  display: none;
-}
-
-@media (max-width: 700px) {
-  body {
-    padding-left: 1rem;
-  }
-
-  #favorites {
-    position: static;
-    align-self: stretch;
-    width: auto;
-  }
-}
-
-#favorites {
-  z-index: 10; /* keeps cards from covering the menu */
-}
-
+/* ---------- Forecast card deck ---------- */
 #carousel {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  max-width: 55rem; /* about the width of the old row */
-  padding: 1rem 0 4rem; /* room for the fan */
+  max-width: 55rem;
+  padding: 1rem 0 4rem;
   overflow: hidden;
   isolation: isolate;
-}
-
-#forecast {
-  display: grid;
-  grid-template-columns: 100%;
-  width: 13rem;
-  height: 17rem;
-  margin: 0 auto;
-  touch-action: pan-y;
-  user-select: none;
-  cursor: grab;
-}
-
-#forecast li {
-  grid-area: 1 / 1;
-  box-sizing: border-box;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: white;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
-  transform-origin: 50% 140%; /* pivot below the cards */
-  transform: translateX(var(--drag, 0px))
-    rotate(calc(var(--offset, 0) * 12deg));
-  transition: transform 0.35s ease;
-}
-
-#forecast.swiping li {
-  transition: none;
 }
 
 #prev-day, #next-day {
@@ -229,20 +144,40 @@ body {
   cursor: pointer;
 }
 
-/* wider 4:3 cards */
 #forecast {
+  display: grid;
+  grid-template-columns: 100%;
   width: min(20rem, 100%);
-  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
 }
 
 #forecast li {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
   aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
+  color: black;
+  white-space: pre-line;
+  line-height: 1.6;
+  transform-origin: 50% 140%;
   transform: translateX(var(--drag, 0px))
-    rotate(calc(var(--offset, 0) * 9deg)); /* tighter fan */
+    rotate(calc(var(--offset, 0) * 9deg));
   transition: transform 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
 }
 
-/* blur the text on the cards behind */
 #forecast li[aria-hidden="true"] {
   color: transparent;
   text-shadow: 0 0 3px rgb(0 0 0 / 0.8);
@@ -250,4 +185,21 @@ body {
 
 #forecast li[aria-hidden="false"] {
   text-shadow: 0 0 0 transparent;
+}
+
+#forecast.swiping li {
+  transition: none;
+}
+
+/* ---------- Small screens (keep last) ---------- */
+@media (max-width: 700px) {
+  body {
+    padding-left: 1rem;
+  }
+
+  #favorites {
+    position: static;
+    align-self: stretch;
+    width: auto;
+  }
 }
