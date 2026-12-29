@@ -10,6 +10,9 @@ export interface Day {
   date: string;
   high: number;
   low: number;
+  cloudCover: number | null;
+  rainChance: number | null;
+  precipitation: number | null;
 }
 
 interface ForecastResponse {
@@ -17,6 +20,9 @@ interface ForecastResponse {
     time: string[];
     temperature_2m_max: number[];
     temperature_2m_min: number[];
+    cloud_cover_mean: (number | null)[];
+    precipitation_probability_max: (number | null)[];
+    precipitation_sum: (number | null)[];
   };
 }
 
@@ -45,7 +51,8 @@ export async function getForecast(place: Place): Promise<Day[]> {
   const params = new URLSearchParams({
     latitude: String(place.latitude),
     longitude: String(place.longitude),
-    daily: "temperature_2m_max,temperature_2m_min",
+    daily: "temperature_2m_max,temperature_2m_min,cloud_cover_mean,precipitation_probability_max,precipitation_sum",
+    precipitation_unit: "inch",
     temperature_unit: "fahrenheit",
     timezone: "auto",
     forecast_days: "5",
@@ -55,8 +62,11 @@ export async function getForecast(place: Place): Promise<Day[]> {
   );
 
   return daily.time.map((date, i) => ({
-    date,
-    high: daily.temperature_2m_max[i],
-    low: daily.temperature_2m_min[i],
+  date,
+  high: daily.temperature_2m_max[i],
+  low: daily.temperature_2m_min[i],
+  cloudCover: daily.cloud_cover_mean[i],
+  rainChance: daily.precipitation_probability_max[i],
+  precipitation: daily.precipitation_sum[i],
   }));
 }

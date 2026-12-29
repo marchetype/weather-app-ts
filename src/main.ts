@@ -177,7 +177,14 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
         month: "short",
         day: "numeric",
       });
-      item.textContent = `${label}\nHigh ${day.high}°F\nLow ${day.low}°F`;
+      item.textContent = [
+      label,
+      `High ${day.high}°F`,
+      `Low ${day.low}°F`,
+      `Clouds ${day.cloudCover ?? "–"}%`,
+      `Precip. chance ${day.rainChance ?? "–"}%`,
+      `Amount ${day.precipitation ?? "–"} in`,
+      ].join("\n");
       list.append(item);
     }
 
