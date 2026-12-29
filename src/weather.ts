@@ -36,7 +36,7 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 export async function findPlaces(query: string): Promise<Place[]> {
-  const params = new URLSearchParams({ name: query, count: "5" });
+  const params = new URLSearchParams({ name: query, count: "100" });
   const data = await getJson<{ results?: Place[] }>(
     `https://geocoding-api.open-meteo.com/v1/search?${params}`
   );
