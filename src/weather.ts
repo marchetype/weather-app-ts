@@ -4,6 +4,7 @@ export interface Place {
   admin1?: string; // state or region
   latitude: number;
   longitude: number;
+  admin2?: string; // county or district
 }
 
 export interface Day {
@@ -34,17 +35,12 @@ async function getJson<T>(url: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function findPlace(query: string): Promise<Place> {
-  const params = new URLSearchParams({ name: query, count: "1" });
+export async function findPlaces(query: string): Promise<Place[]> {
+  const params = new URLSearchParams({ name: query, count: "5" });
   const data = await getJson<{ results?: Place[] }>(
     `https://geocoding-api.open-meteo.com/v1/search?${params}`
   );
-
-  const place = data.results?.[0];
-  if (!place) {
-    throw new Error(`No location found for "${query}"`);
-  }
-  return place;
+  return data.results ?? [];
 }
 
 export async function getForecast(place: Place): Promise<Day[]> {

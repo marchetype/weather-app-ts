@@ -1,5 +1,6 @@
 import "./style.css";
-import { findPlace, getForecast, type Place } from "./weather";
+import { getForecast, type Place } from "./weather";
+import { setupSuggestions } from "./suggestions";
 import { setupDeck } from "./carousel";
 
 const HOME_KEY = "hometown";
@@ -167,6 +168,7 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
     message.textContent = "";
     statusText.textContent = "Loading...";
     list.replaceChildren();
+    resetDeck();
 
     const place = await getPlace();
     const days = await getForecast(place);
@@ -183,6 +185,7 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
         month: "short",
         day: "numeric",
       });
+      resetDeck();
       item.textContent = [
       label,
       `High ${day.high}°F`,
@@ -203,11 +206,7 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
   }
 }
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const query = input.value.trim();
-  if (query) showForecast(() => findPlace(query));
-});
+setupSuggestions(form, input, (place) => showForecast(() => place));
 
 homeButton.addEventListener("click", () => {
   if (!currentPlace) return;

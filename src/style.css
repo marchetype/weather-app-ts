@@ -204,6 +204,60 @@ input, button {
   transition: none;
 }
 
+/* ---------- Search dropdown ---------- */
+#search-box {
+  position: relative;
+  width: min(22rem, 100%);
+}
+
+#search-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#location {
+  flex: 1;
+  min-width: 0;
+}
+
+#suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20; /* above the cards */
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+#suggestions li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#suggestions button {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* trails off with ... */
+  cursor: pointer;
+}
+
+#suggestions button:hover,
+#suggestions button:focus-visible {
+  background: var(--inset);
+}
+
 /* ---------- Small screens (keep last) ---------- */
 @media (max-width: 700px) {
   body {
