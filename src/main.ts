@@ -1,5 +1,6 @@
 import "./style.css";
-import { getForecast, type Place } from "./weather";
+import { type Place } from "./weather";
+import { getCachedForecast } from "./cache";
 import { setupSuggestions } from "./suggestions";
 import { setupDeck } from "./carousel";
 
@@ -171,7 +172,11 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
     resetDeck();
 
     const place = await getPlace();
-    const days = await getForecast(place);
+    const { days, savedAt } = await getCachedForecast(place);
+    
+    if (savedAt) {
+      message.textContent = `Connection problem. Showing forecast saved ${new Date(savedAt).toLocaleString()}.`;
+    }
 
     currentPlace = place;
     statusText.textContent = [place.name, place.admin1, place.country]

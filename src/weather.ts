@@ -28,7 +28,7 @@ interface ForecastResponse {
 }
 
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) {
     throw new Error(`Request failed (${response.status})`);
   }
