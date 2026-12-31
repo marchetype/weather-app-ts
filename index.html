@@ -24,7 +24,7 @@
         <input id="location" type="text" placeholder="City name" autocomplete="off" required />
         <button type="submit">Search</button>
       </form>
-      <ul id="suggestions" hidden></ul>
+      <ul id="suggestions" tabindex="-1" hidden></ul>
     </div>
   </div>
 
@@ -48,6 +48,21 @@
     <ul id="forecast"></ul>
     <button id="next-day" type="button" aria-label="Next day" hidden>›</button>
   </div>
+
+  <footer id="site-footer">
+    <p>
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>,
+      built on forecast models from national and international weather services,
+      including NOAA (US), DWD (Germany), Météo-France and ECMWF.
+    </p>
+    <p>
+      City search uses <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> location data.
+      Data licensed under
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>;
+      values are reformatted for display.
+    </p>
+    <p>Forecasts are estimates and can change. For severe weather, check your official weather service.</p>
+  </footer>
 
   <script type="module" src="/src/main.ts"></script>
 </body>

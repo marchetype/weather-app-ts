@@ -5,9 +5,12 @@ export function setupSuggestions(
   input: HTMLInputElement,
   onSelect: (place: Place) => void
 ) {
+  const box = document.querySelector<HTMLDivElement>("#search-box")!;
   const menu = document.querySelector<HTMLUListElement>("#suggestions")!;
   let timer: number | undefined;
   let latest = 0;
+
+  const isActive = () => box.contains(document.activeElement);
 
   function close() {
     window.clearTimeout(timer);
@@ -15,32 +18,33 @@ export function setupSuggestions(
     menu.hidden = true;
   }
 
-  function showNote(text: string) {
+  function show(...items: HTMLLIElement[]) {
+    menu.replaceChildren(...items);
+    menu.hidden = !isActive();
+  }
+
+  function note(text: string) {
     const item = document.createElement("li");
     item.textContent = text;
-    menu.replaceChildren(item);
-    menu.hidden = false;
+    return item;
   }
 
   async function search() {
-    window.clearTimeout(timer);
-    const request = ++latest;
+    close();
+    const request = latest;
     const query = input.value.trim();
-    if (query.length < 2) {
-      menu.hidden = true;
-      return;
-    }
+    if (query.length < 2) return;
 
     try {
       const places = await findPlaces(query);
-      if (request !== latest) return; // the user has typed more since
+      if (request !== latest) return;
 
       if (!places.length) {
-        showNote("No matching cities");
+        show(note("No matching cities"));
         return;
       }
 
-      menu.replaceChildren(
+      show(
         ...places.map((place) => {
           const item = document.createElement("li");
           const button = document.createElement("button");
@@ -48,39 +52,44 @@ export function setupSuggestions(
           button.textContent = [place.name, place.admin1, place.admin2, place.country]
             .filter(Boolean)
             .join(", ");
-          button.title = button.textContent; // full text on hover
+          button.title = button.textContent;
           button.addEventListener("click", () => {
             close();
             input.value = place.name;
+            input.blur();
             onSelect(place);
           });
           item.append(button);
           return item;
         })
       );
-      menu.hidden = false;
     } catch {
-      if (request === latest) showNote("Search failed. Try again.");
+      if (request === latest) show(note("Search failed. Try again."));
     }
   }
 
   input.addEventListener("input", () => {
     close();
-    timer = window.setTimeout(search, 300); // wait for a pause in typing
+    timer = window.setTimeout(search, 300);
   });
+  input.addEventListener("focus", search);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    input.focus();
     search();
   });
 
-  // Close on Escape, or when clicking or tabbing elsewhere
-  const closeIfOutside = (event: Event) => {
-    if (!form.parentElement!.contains(event.target as Node)) close();
-  };
-  document.addEventListener("pointerdown", closeIfOutside);
-  document.addEventListener("focusin", closeIfOutside);
-  document.addEventListener("keydown", (event) => {
+  // Keep the cursor in the input while clicking the list or Search button
+    box.addEventListener("mousedown", (event) => {
+    if (event.target !== input && event.target !== menu) event.preventDefault();
+    });
+
+  box.addEventListener("focusout", (event) => {
+    if (!box.contains(event.relatedTarget as Node | null)) close();
+  });
+
+  box.addEventListener("keydown", (event) => {
     if (event.key === "Escape") close();
   });
 }

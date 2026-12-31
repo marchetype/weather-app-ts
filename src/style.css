@@ -235,7 +235,7 @@ input, button {
   border: 1px solid var(--border);
   border-radius: 8px;
   max-height: 11rem; /* about five rows */
-overflow-y: auto;
+  overflow-y: auto;
 }
 
 #suggestions li {
@@ -259,6 +259,29 @@ overflow-y: auto;
 #suggestions button:hover,
 #suggestions button:focus-visible {
   background: var(--inset);
+}
+
+/* ---------- Footer ---------- */
+body {
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+#site-footer {
+  margin-top: auto; /* sits at the bottom of short pages */
+  padding: 1rem;
+  max-width: 45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: #55514c;
+}
+
+#site-footer p {
+  margin: 0.25rem 0;
+}
+
+#site-footer a {
+  color: inherit;
 }
 
 /* ---------- Small screens (keep last) ---------- */
