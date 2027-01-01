@@ -1,3 +1,4 @@
+/// <reference types="google.maps" />
 import type { Day, Place } from "./weather";
 
 let loading: Promise<void> | undefined;
