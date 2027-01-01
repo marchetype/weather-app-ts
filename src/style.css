@@ -362,6 +362,38 @@ body {
   font-size: 0.65rem;
 }
 
+/* ---------- Fixed card size ---------- */
+.flipper {
+  position: relative;
+  min-height: 0;
+}
+
+.face {
+  position: absolute;
+  inset: 0; /* fill the card, never resize it */
+  box-sizing: border-box;
+}
+
+.tcg-name, .tcg-type, .tcg-credit {
+  flex-shrink: 0;
+}
+
+.tcg-name {
+  white-space: normal; /* show long names in full */
+  overflow-wrap: anywhere;
+}
+
+.tcg img {
+  flex: 1 1 0; /* takes whatever space is left */
+  height: auto;
+  min-height: 4rem;
+}
+
+.tcg-text {
+  flex: 0 1 auto;
+  overflow-y: auto; /* scrolls only if it still can't fit */
+}
+
 /* ---------- Small screens (keep last) ---------- */
 @media (max-width: 700px) {
   body {
