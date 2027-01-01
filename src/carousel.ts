@@ -7,7 +7,10 @@ export function setupDeck(
   let startX: number | undefined;
 
   const cards = () => Array.from(list.children) as HTMLElement[];
-  const flip = () => cards()[current]?.classList.toggle("flipped");
+  const flip = () => {
+  const card = cards()[current];
+  if (card?.classList.toggle("flipped")) card.dispatchEvent(new Event("flip"));
+  };
 
   function render() {
     const all = cards();
@@ -36,6 +39,7 @@ export function setupDeck(
   next.addEventListener("click", () => move(1));
 
   list.addEventListener("pointerdown", (event) => {
+    if ((event.target as Element).closest("a")) return;
     if (!event.isPrimary || event.button !== 0) return;
     startX = event.clientX;
     list.setPointerCapture(event.pointerId);
@@ -76,6 +80,7 @@ export function setupDeck(
   list.addEventListener("pointercancel", endSwipe);
 
   list.addEventListener("keydown", (event) => {
+    if ((event.target as Element).closest("a")) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       flip();

@@ -3,6 +3,7 @@ import { type Place } from "./weather";
 import { getCachedForecast } from "./cache";
 import { setupSuggestions } from "./suggestions";
 import { setupDeck } from "./carousel";
+import { showActivity } from "./activity";
 
 const HOME_KEY = "hometown";
 const FAVORITES_KEY = "favorites";
@@ -202,25 +203,9 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
         `Amount ${day.precipitation ?? "–"} in`,
       ].join("\n");
 
-      const sky =
-        day.cloudCover === null ? "Sky unknown"
-        : day.cloudCover < 30 ? "Mostly clear"
-        : day.cloudCover < 70 ? "Partly cloudy"
-        : "Mostly cloudy";
-
-      const umbrella =
-        day.rainChance === null ? "Rain chance unknown"
-        : day.rainChance >= 40 ? "Bring an umbrella"
-        : "Umbrella likely not needed";
-
       const back = document.createElement("div");
-      back.className = "face back";
-      back.textContent = [
-        label,
-        sky,
-        `${Math.round(day.high - day.low)}°F swing`,
-        umbrella,
-      ].join("\n");
+      back.className = "face back tcg";
+      item.addEventListener("flip", () => showActivity(back, place, day));
 
 const flipper = document.createElement("div");
 flipper.className = "flipper";
