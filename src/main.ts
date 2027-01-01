@@ -173,7 +173,7 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
 
     const place = await getPlace();
     const { days, savedAt } = await getCachedForecast(place);
-    
+
     if (savedAt) {
       message.textContent = `Connection problem. Showing forecast saved ${new Date(savedAt).toLocaleString()}.`;
     }
@@ -191,14 +191,41 @@ async function showForecast(getPlace: () => Place | Promise<Place>) {
         day: "numeric",
       });
       resetDeck();
-      item.textContent = [
-      label,
-      `High ${day.high}°F`,
-      `Low ${day.low}°F`,
-      `Clouds ${day.cloudCover ?? "–"}%`,
-      `Precip. chance ${day.rainChance ?? "–"}%`,
-      `Amount ${day.precipitation ?? "–"} in`,
+      const front = document.createElement("div");
+      front.className = "face";
+      front.textContent = [
+        label,
+        `High ${day.high}°F`,
+        `Low ${day.low}°F`,
+        `Clouds ${day.cloudCover ?? "–"}%`,
+        `Precip. chance ${day.rainChance ?? "–"}%`,
+        `Amount ${day.precipitation ?? "–"} in`,
       ].join("\n");
+
+      const sky =
+        day.cloudCover === null ? "Sky unknown"
+        : day.cloudCover < 30 ? "Mostly clear"
+        : day.cloudCover < 70 ? "Partly cloudy"
+        : "Mostly cloudy";
+
+      const umbrella =
+        day.rainChance === null ? "Rain chance unknown"
+        : day.rainChance >= 40 ? "Bring an umbrella"
+        : "Umbrella likely not needed";
+
+      const back = document.createElement("div");
+      back.className = "face back";
+      back.textContent = [
+        label,
+        sky,
+        `${Math.round(day.high - day.low)}°F swing`,
+        umbrella,
+      ].join("\n");
+
+const flipper = document.createElement("div");
+flipper.className = "flipper";
+flipper.append(front, back);
+item.append(flipper);
       list.append(item);
     }
 

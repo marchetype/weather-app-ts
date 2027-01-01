@@ -169,25 +169,49 @@ input, button {
 
 #forecast li {
   grid-area: 1 / 1;
-  box-sizing: border-box;
   width: 100%;
   aspect-ratio: 13 / 17;
   display: flex;
   flex-direction: column;
   font-size: 1.25rem;
+  color: black;
+  white-space: pre-line;
+  line-height: 1.6;
+  perspective: 1000px; /* gives the flip depth */
+  transform-origin: 50% 140%;
+  transform: translateX(var(--drag, 0px))
+    rotate(calc(var(--offset, 0) * 7deg));
+  transition: transform 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+}
+
+.flipper {
+  flex: 1;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+#forecast li.flipped .flipper {
+  transform: rotateY(180deg);
+}
+
+.face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
-  color: black;
-  white-space: pre-line;
-  line-height: 1.6;
-  transform-origin: 50% 140%;
-  transform: translateX(var(--drag, 0px))
-    rotate(calc(var(--offset, 0) * 7deg));
-  transition: transform 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.face.back {
+  background: var(--inset);
+  transform: rotateY(180deg);
 }
 
 #forecast li[aria-hidden="true"] {

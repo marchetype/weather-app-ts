@@ -1,5 +1,3 @@
-
-
 export function setupDeck(
   list: HTMLElement,
   prev: HTMLButtonElement,
@@ -9,26 +7,28 @@ export function setupDeck(
   let startX: number | undefined;
 
   const cards = () => Array.from(list.children) as HTMLElement[];
+  const flip = () => cards()[current]?.classList.toggle("flipped");
 
   function render() {
-  const all = cards();
-  const half = Math.floor(all.length / 2);
+    const all = cards();
+    const half = Math.floor(all.length / 2);
 
-  all.forEach((card, i) => {
-    // 0 is the front card, negative fans left, positive fans right
-    const offset = ((i - current + half + all.length) % all.length) - half;
-    card.style.setProperty("--offset", String(offset));
-    card.style.setProperty("--drag", "0px");
-    card.style.zIndex = String(all.length - Math.abs(offset));
-    card.setAttribute("aria-hidden", String(offset !== 0));
-  });
-  prev.hidden = next.hidden = all.length === 0;
-}
+    all.forEach((card, i) => {
+      const offset = ((i - current + half + all.length) % all.length) - half;
+      card.style.setProperty("--offset", String(offset));
+      card.style.setProperty("--drag", "0px");
+      card.style.zIndex = String(all.length - Math.abs(offset));
+      card.setAttribute("aria-hidden", String(offset !== 0));
+      card.tabIndex = offset === 0 ? 0 : -1;
+      if (offset !== 0) card.classList.remove("flipped");
+    });
+    prev.hidden = next.hidden = all.length === 0;
+  }
 
   function move(step: number) {
     const total = cards().length;
     if (!total) return;
-    current = (current + step + total) % total; // wraps at both ends
+    current = (current + step + total) % total;
     render();
   }
 
@@ -55,13 +55,32 @@ export function setupDeck(
 
     if (event.type === "pointerup" && Math.abs(distance) > 50) {
       move(distance < 0 ? 1 : -1);
-    } else {
-      render(); // snap back
+      return;
+    }
+    render(); // snap back
+
+    // Barely moved, so treat it as a click
+    const clicked = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest("li");
+    if (
+      event.type === "pointerup" &&
+      Math.abs(distance) < 10 &&
+      clicked === cards()[current]
+    ) {
+      flip();
     }
   }
 
   list.addEventListener("pointerup", endSwipe);
   list.addEventListener("pointercancel", endSwipe);
+
+  list.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      flip();
+    }
+  });
 
   return function reset() {
     current = 0;
